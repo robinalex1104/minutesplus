@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101F3D">
+<meta property="og:title" content="Minutes Plus – eine Route für dich">
+<meta property="og:description" content="Antippen und die Fahrt ansehen.">
+<title>Route – Minutes Plus</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(160deg,#24406E,#101F3D 60%) fixed;color:#EAF2FF;
+    min-height:100vh;padding:20px 16px 40px}
+  main{max-width:520px;margin:0 auto}
+  .marke{color:#FF5D5D;font-weight:700;font-size:14px}
+  h1{font-size:28px;line-height:1.2;margin:8px 0}
+  .leise{color:#A9BBDA;font-size:14px}
+  #stand{margin:12px 0;font-size:18px;font-weight:700}
+  .kasten{background:rgba(255,255,255,.08);border-radius:18px;padding:14px;margin:12px 0}
+  svg{width:100%;height:auto;display:block}
+  button{font:inherit;font-weight:700;color:#fff;background:#FF5D5D;border:0;
+    border-radius:14px;min-height:48px;width:100%;cursor:pointer;margin-top:10px}
+  .kopf{display:flex;gap:10px;align-items:center;margin:8px 0}
+  .schild{border-radius:8px;padding:4px 10px;font-weight:700;color:#fff;white-space:nowrap}
+  .halt{display:flex;gap:12px;font-size:17px;font-weight:600;margin:4px 0}
+  .zeit{width:52px;flex:none;font-variant-numeric:tabular-nums}
+  summary{cursor:pointer;color:#A9BBDA;padding:10px 0;min-height:44px}
+  .zwischen{font-weight:400;font-size:15px;color:#A9BBDA}
+  .aktiv{outline:2px solid #FF5D5D}
+  .aus{color:#FF5D5D;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="marke">Minutes Plus</div>
+  <h1 id="titel">Route</h1>
+  <div class="leise" id="datum"></div>
+  <div id="stand"></div>
+  <div class="kasten" id="bildkasten" hidden>
+    <svg id="bild" viewBox="0 0 400 260" role="img" aria-label="Verlauf der Route"></svg>
+    <button id="abspielen" type="button">▶ Fahrt abspielen</button>
+    <div class="leise" id="wo" aria-live="polite" style="margin-top:8px;min-height:20px"></div>
+  </div>
+  <div id="liste"></div>
+  <p class="leise">Zeiten vom Stand des Teilens. Verspätungen bitte aktuell prüfen.
+  Diese Seite speichert nichts und schickt die Route nirgendwohin.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var FARBEN = {1:'#008D4F',2:'#1565C0',4:'#C62828',8:'#C62828',16:'#C2185B',32:'#00897B'};
+  var $ = function (id) { return document.getElementById(id); };
+  // Alles aus dem Link kommt nur als Text in die Seite, nie als HTML.
+  function neu(art, klasse, text) {
+    var e = document.createElement(art);
+    if (klasse) e.className = klasse;
+    if (text !== undefined) e.textContent = String(text);
+    return e;
+  }
+  function uhr(s) {
+    return new Date(s * 1000).toLocaleTimeString('de-DE',
+      {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin'});
+  }
+  function lese() {
+    var m = /^#r=([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (!m) return null;
+    try {
+      var b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+      var bytes = Uint8Array.from(b, function (c) { return c.charCodeAt(0); });
+      var j = JSON.parse(new TextDecoder().decode(bytes));
+      return j && j.v === 1 && Array.isArray(j.l) && j.l.length ? j : null;
+    } catch (e) { return null; }
+  }
+  var j = lese();
+  if (!j) {
+    $('titel').textContent = 'Dieser Link ist unvollständig.';
+    $('datum').textContent = 'Bitte lass dir die Route noch einmal schicken.';
+    return;
+  }
+  var l = j.l, erste = l[0], letzte = l[l.length - 1];
+  $('titel').textContent = erste.v + ' → ' + letzte.z;
+  document.title = $('titel').textContent + ' – Minutes Plus';
+  $('datum').textContent = new Date(erste.s * 1000).toLocaleDateString('de-DE',
+    {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin'}) +
+    ' · ' + uhr(erste.s) + ' – ' + uhr(letzte.e) + ' · ' +
+    Math.round((letzte.e - erste.s) / 60) + ' Min';
+
+  function stand() {
+    var jetzt = Date.now() / 1000, t;
+    if (jetzt < erste.s) {
+      var min = Math.ceil((erste.s - jetzt) / 60);
+      t = min < 120 ? 'Abfahrt in ' + min + ' Min' : 'Abfahrt ' + uhr(erste.s);
+    } else if (jetzt < letzte.e) {
+      t = 'Gerade unterwegs · Ankunft in ' + Math.ceil((letzte.e - jetzt) / 60) + ' Min';
+    } else {
+      t = 'Diese Fahrt ist vorbei.';
+    }
+    $('stand').textContent = t;
+  }
+  stand();
+  setInterval(stand, 20000);
+
+  // Liste der Teilstrecken.
+  var kaesten = [];
+  l.forEach(function (a) {
+    var k = neu('section', 'kasten');
+    function halt(zeit, name, gleis) {
+      var z = neu('div', 'halt');
+      z.appendChild(neu('span', 'zeit', uhr(zeit)));
+      z.appendChild(neu('span', '', name + (gleis ? ' · Gleis ' + gleis : '')));
+      k.appendChild(z);
+    }
+    halt(a.s, a.v, a.ga);
+    var kopf = neu('div', 'kopf');
+    var schild = neu('span', 'schild', a.n);
+    schild.style.background = FARBEN[a.m] || '#555';
+    kopf.appendChild(schild);
+    kopf.appendChild(neu('span', 'leise', 'Richtung ' + a.r));
+    k.appendChild(kopf);
+    if (a.x) k.appendChild(neu('div', 'aus', 'Diese Fahrt fällt aus.'));
+    if (a.h && a.h.length) {
+      var d = neu('details');
+      d.appendChild(neu('summary', '', a.h.length + ' Zwischenhalte'));
+      a.h.forEach(function (h) {
+        var z = neu('div', 'halt zwischen');
+        z.appendChild(neu('span', 'zeit', uhr(h[1])));
+        z.appendChild(neu('span', '', h[0]));
+        d.appendChild(z);
+      });
+      k.appendChild(d);
+    }
+    halt(a.e, a.z, a.gn);
+    $('liste').appendChild(k);
+    kaesten.push(k);
+  });
+
+  // Der Verlauf als Zeichnung, ohne Karte aus dem Netz.
+  var alle = [];
+  l.forEach(function (a) { (a.p || []).forEach(function (p) { alle.push(p); }); });
+  if (alle.length < 2) return;
+  $('bildkasten').hidden = false;
+  var breit = Math.cos(alle[0][0] * Math.PI / 180);
+  var xs = alle.map(function (p) { return p[1] * breit; });
+  var ys = alle.map(function (p) { return -p[0]; });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+  var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  var f = Math.min(360 / ((x1 - x0) || 1e-6), 220 / ((y1 - y0) || 1e-6));
+  function xy(p) {
+    return [200 + (p[1] * breit - (x0 + x1) / 2) * f,
+            130 + (-p[0] - (y0 + y1) / 2) * f];
+  }
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(art, attr) {
+    var e = document.createElementNS(NS, art);
+    Object.keys(attr).forEach(function (k) { e.setAttribute(k, attr[k]); });
+    $('bild').appendChild(e);
+    return e;
+  }
+  l.forEach(function (a) {
+    if (!a.p || a.p.length < 2) return;
+    svg('polyline', {points: a.p.map(function (p) { return xy(p).join(','); }).join(' '),
+      fill: 'none', stroke: FARBEN[a.m] || '#888', 'stroke-width': 7,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+  });
+  [alle[0], alle[alle.length - 1]].forEach(function (p, i) {
+    var q = xy(p);
+    svg('circle', {cx: q[0], cy: q[1], r: 8, fill: i ? '#FF5D5D' : '#EAF2FF'});
+  });
+  var zug = svg('circle', {cx: -20, cy: -20, r: 10, fill: '#fff',
+    stroke: '#FF5D5D', 'stroke-width': 5});
+
+  var lauf = null;
+  $('abspielen').addEventListener('click', function () {
+    cancelAnimationFrame(lauf);
+    var start = null, dauer = 9000, gesamt = letzte.e - erste.s || 1;
+    function bild(t) {
+      if (start === null) start = t;
+      var anteil = Math.min((t - start) / dauer, 1);
+      var zeit = erste.s + anteil * gesamt;
+      var i = 0;
+      while (i < l.length - 1 && zeit >= l[i + 1].s) i++;
+      var a = l[i];
+      var faehrt = Math.max(0, Math.min((zeit - a.s) / ((a.e - a.s) || 1), 1));
+      var p = a.p || [];
+      if (p.length > 1) {
+        var s = faehrt * (p.length - 1), k = Math.min(Math.floor(s), p.length - 2);
+        var q = xy(p[k]), r = xy(p[k + 1]);
+        zug.setAttribute('cx', q[0] + (r[0] - q[0]) * (s - k));
+        zug.setAttribute('cy', q[1] + (r[1] - q[1]) * (s - k));
+      }
+      var wo = zeit > a.e ? 'Umstieg in ' + a.z : a.n + ' ab ' + a.v;
+      (a.h || []).forEach(function (h) { if (h[1] <= zeit && zeit <= a.e) wo = a.n + ': ' + h[0]; });
+      if (anteil === 1) wo = 'Angekommen in ' + letzte.z;
+      $('wo').textContent = uhr(zeit) + ' · ' + wo;
+      kaesten.forEach(function (e, n) { e.classList.toggle('aktiv', n === i && anteil < 1); });
+      if (anteil < 1) lauf = requestAnimationFrame(bild);
+    }
+    lauf = requestAnimationFrame(bild);
+  });
+})();
+</script>
+</body>
+</html>
