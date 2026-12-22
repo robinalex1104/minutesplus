@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/minutesplus/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Minutes Plus – entspannt umsteigen in Berlin.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Minutes Plus">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Minutes Plus</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101F3D">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { background: #101F3D; }
+    #sperre { max-width: 320px; margin: 18vh auto 0; padding: 0 20px; color: #EAF2FF;
+      font: 16px/1.5 system-ui, sans-serif; }
+    #sperre input, #sperre button { box-sizing: border-box; width: 100%; min-height: 48px;
+      margin-top: 8px; border-radius: 12px; border: 0; padding: 0 14px; font: inherit; }
+    #sperre button { background: #FF5D5D; color: #fff; font-weight: 600; }
+    #falsch { color: #FF9C9C; }
+  </style>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <!-- Einladungssperre: ohne Code aus dem Link wird die App nicht geladen.
+       Das hält Fremde fern, ist aber kein echter Passwortschutz. -->
+  <form id="sperre" hidden>
+    <h1>Minutes Plus</h1>
+    <p>Diese Testversion ist nur mit Einladung zu sehen.</p>
+    <label for="code">Einladungscode</label>
+    <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button>Öffnen</button>
+    <p id="falsch" role="alert" hidden>Der Code stimmt nicht.</p>
+  </form>
+  <script>
+    (function () {
+      var SOLL = 'cf06999da0d9755e7103f7def09874fb810ae166ad22d6ed6d3d9ab8c6a69bfa';
+      var form = document.getElementById('sperre');
+      var feld = document.getElementById('code');
+      async function passt(code) {
+        if (!code) return false;
+        var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+        return Array.from(new Uint8Array(h), function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('') === SOLL;
+      }
+      function merke(code) { try { localStorage.setItem('mp_code', code); } catch (e) {} }
+      function starte() {
+        form.hidden = true;
+        var s = document.createElement('script');
+        s.src = 'flutter_bootstrap.js';
+        document.body.appendChild(s);
+      }
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var code = feld.value.trim();
+        if (await passt(code)) { merke(code); starte(); }
+        else document.getElementById('falsch').hidden = false;
+      });
+      (async function () {
+        var ausLink = new URLSearchParams(location.search).get('k');
+        var gemerkt = null;
+        try { gemerkt = localStorage.getItem('mp_code'); } catch (e) {}
+        for (var code of [ausLink, gemerkt]) {
+          if (await passt(code)) { merke(code); starte(); return; }
+        }
+        form.hidden = false;
+      })();
+    })();
+  </script>
+</body>
+</html>

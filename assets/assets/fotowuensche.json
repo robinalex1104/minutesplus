@@ -1,0 +1,121 @@
+[
+ {
+  "id": "900170004|gleise",
+  "name": "Ahrensfelde",
+  "lat": 52.57208,
+  "lon": 13.56676,
+  "was": "ein Schild am Bahnsteig, auf dem die Gleisnummern und Fahrtrichtungen stehen"
+ },
+ {
+  "id": "900152002|gleise",
+  "name": "Gehrenseestr.",
+  "lat": 52.55593,
+  "lon": 13.52615,
+  "was": "ein Schild am Bahnsteig, auf dem die Gleisnummern und Fahrtrichtungen stehen"
+ },
+ {
+  "id": "900171003|gleise",
+  "name": "Springpfuhl",
+  "lat": 52.52583,
+  "lon": 13.53594,
+  "was": "ein Schild am Bahnsteig, auf dem die Gleisnummern und Fahrtrichtungen stehen"
+ },
+ {
+  "id": "900089303|gleise",
+  "name": "Tegel",
+  "lat": 52.58861,
+  "lon": 13.28839,
+  "was": "ein Schild am Bahnsteig, auf dem die Gleisnummern und Fahrtrichtungen stehen"
+ },
+ {
+  "id": "900151001|gleise",
+  "name": "Wartenberg",
+  "lat": 52.57329,
+  "lon": 13.50476,
+  "was": "ein Schild am Bahnsteig, auf dem die Gleisnummern und Fahrtrichtungen stehen"
+ },
+ {
+  "id": "900085105|zugang",
+  "name": "Alt-Reinickendorf",
+  "lat": 52.57794,
+  "lon": 13.35075,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900195510|zugang",
+  "name": "Altglienicke",
+  "lat": 52.40829,
+  "lon": 13.55895,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900171001|zugang",
+  "name": "Biesdorf",
+  "lat": 52.51338,
+  "lon": 13.55534,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900096405|zugang",
+  "name": "Eichborndamm",
+  "lat": 52.57745,
+  "lon": 13.31528,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900091203|zugang",
+  "name": "Heiligensee",
+  "lat": 52.62557,
+  "lon": 13.22866,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900093201|zugang",
+  "name": "Hermsdorf",
+  "lat": 52.6185,
+  "lon": 13.30721,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900182001|zugang",
+  "name": "Hirschgarten",
+  "lat": 52.45786,
+  "lon": 13.60146,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900064301|zugang",
+  "name": "Lichterfelde Ost",
+  "lat": 52.42889,
+  "lon": 13.32812,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900180003|zugang",
+  "name": "Spindlersfeld",
+  "lat": 52.44585,
+  "lon": 13.56318,
+  "was": "die Treppe, Rampe oder den Aufzug zum Bahnsteig, so dass man sieht, wo sie liegt"
+ },
+ {
+  "id": "900074201|gleise",
+  "name": "Lichtenrade",
+  "lat": 52.38663,
+  "lon": 13.39756,
+  "was": "Gleisschild und Zugang zum Bahnsteig (hier fehlte der Plan ganz)"
+ },
+ {
+  "id": "900053301|gleis8",
+  "name": "Wannsee",
+  "lat": 52.42157,
+  "lon": 13.17786,
+  "was": "das Schild an Gleis 8 und den Weg dorthin"
+ },
+ {
+  "id": "900192001|tram",
+  "name": "Schöneweide",
+  "lat": 52.45604,
+  "lon": 13.51025,
+  "was": "die Tramhaltestelle, an der du aussteigst, mit ihrem Schild"
+ }
+]
